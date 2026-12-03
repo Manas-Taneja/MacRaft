@@ -1,0 +1,5 @@
+out/
+installed_app_path
+injector/bin/
+injector/obj/
+*.log

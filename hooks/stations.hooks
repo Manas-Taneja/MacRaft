@@ -1,0 +1,2 @@
+CookingStand.Update:CoopMod.Modules.StationsHooks.PreStandUpdate
+Plant.Update:CoopMod.Modules.StationsHooks.PrePlantUpdate

@@ -1,0 +1,4 @@
+GameManager.Awake:CoopMod.Bootstrap.Init
+StartMenuScreen.Start:CoopMod.Bootstrap.MenuInit
+BlockPlacer.PlaceBlock:CoopMod.Hooks.PrePlaceBlock
+BlockPlacer.RemoveBlock:CoopMod.Hooks.PreRemoveBlock

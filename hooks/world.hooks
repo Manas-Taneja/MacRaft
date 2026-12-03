@@ -1,0 +1,1 @@
+# World module: no game hooks (block health is polled, the shark is driven from an updater)

@@ -2,13 +2,13 @@ name: ci
 on: [push, pull_request]
 jobs:
   checks:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Shell scripts parse
         run: for f in *.sh packaging/*.sh packaging/*.command bench/*.sh; do bash -n "$f"; done
       - name: Shellcheck
-        run: brew install shellcheck >/dev/null && shellcheck -S error *.sh packaging/*.sh packaging/*.command bench/*.sh
+        run: shellcheck -S error *.sh packaging/*.sh packaging/*.command bench/*.sh
       - name: Model converter compiles
         run: python3 -m py_compile tools/glb2rcm.py
       - uses: actions/setup-dotnet@v4

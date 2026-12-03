@@ -1,0 +1,17 @@
+name: Bug report
+description: Something broke while playing co-op
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: What did you expect and what did you see?}
+    validations: {required: true}
+  - type: input
+    id: role
+    attributes: {label: Host or joiner?}
+  - type: input
+    id: mac
+    attributes: {label: Mac and macOS version, placeholder: "M2 MacBook Air, macOS 15.3"}
+  - type: textarea
+    id: log
+    attributes: {label: coop.log, description: "From the folder that holds the Raft Co-op app. Attach the last 100 lines from both players if you can.", render: text}

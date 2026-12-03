@@ -1,71 +1,123 @@
-# Raft prototype co-op (Mac)
+<h1 align="center">Raft Co-op for Mac</h1>
 
-Two-player online co-op for the **free 2016 itch.io prototype of Raft** (V1.04, Mac Universal,
-Unity 5.5). Not for the 2022 Steam game, which already has official co-op.
+<p align="center"><b>Two-player online co-op for the free 2016 Raft prototype.</b><br>
+Build one raft together, share what you fish out of the sea, and keep the shark off each other.</p>
 
-No game files are included. The installer patches a **copy** of your own game and leaves the
-original untouched.
+<p align="center">
+<a href="https://github.com/Manas-Taneja/raft-prototype-coop/releases/latest"><img src="https://img.shields.io/github/v/release/Manas-Taneja/raft-prototype-coop?label=download&color=2ea44f" alt="Download"></a>
+<img src="https://img.shields.io/badge/platform-macOS-lightgrey" alt="macOS">
+<img src="https://img.shields.io/badge/players-2-blue" alt="2 players">
+<a href="https://github.com/Manas-Taneja/raft-prototype-coop/actions/workflows/ci.yml"><img src="https://github.com/Manas-Taneja/raft-prototype-coop/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-informational" alt="MIT"></a>
+</p>
 
-## What is shared
+<p align="center"><img src="docs/screenshots/raft.png" width="860" alt="Your friend on the shared raft with a chest, crop plot and cooking stand"></p>
+
+> This is for the free **itch.io prototype** of Raft (V1.04, Mac). The 2022 Steam game already has
+> official co-op. Not affiliated with Redbeet Interactive.
+
+## Play in 3 steps
+
+1. Download the free game: [`V1.04_Raft_MacUniversal.zip`](https://raft.itch.io/raft) and unzip it.
+2. Download **[Raft-Coop-v0.1.0-mac.zip](https://github.com/Manas-Taneja/raft-prototype-coop/releases/latest)** (400 KB), unzip it,
+   right-click **Install Raft Co-op** and choose **Open**. It finds the game, checks it and makes a
+   patched copy called *Raft Co-op* next to it. Your original game is never changed.
+3. Double-click **Play Raft Co-op**. One player clicks **Host** and starts a game (their IP is shown
+   on the menu); the other types that IP and clicks **Join**.
+
+Both players install. Not on the same Wi-Fi? Install [Tailscale](https://tailscale.com) on both Macs
+and join with the host's Tailscale IP. No accounts, no .NET, nothing else to download.
+
+## What you share
 
 | | |
 |---|---|
-| Players | See each other on the raft (simple avatar with a "Friend" label) |
-| Raft | Placing and removing blocks, block health and repairs; joiners get the host's raft |
-| Floating items | Host spawns the debris; pickups disappear for both; dropped items show for both |
-| Chests | Shared contents |
-| Crops | Planting, growth (host timer), harvest |
-| Cooking stands | Start, progress (host timer), take out |
-| Shark | One shark (the host's); it can bite either player and either player can spear it |
+| **Each other** | An animated character walks, runs and jumps where your friend is |
+| **The raft** | Building, removing, block damage and repairs; late joiners get the current raft |
+| **The sea** | One set of floating debris; whoever grabs an item gets it, and it is gone for both |
+| **Storage and food** | Chests, crop plots and cooking stands, with the host's timers |
+| **The shark** | One shark. It hunts whoever is in the water, and either of you can spear it |
+| **Dropping out** | Reconnects resume the session; a friend who dies is brought back to the host's world |
 
-Inventory, hunger/thirst and saves are per player. The host's save is the world; the joiner's
-progress goes to `coop-joined.rgd`.
+Each player keeps their own inventory, hunger, thirst and health. The host's save is the world.
 
-## Install
+<table>
+<tr>
+<td><img src="docs/screenshots/friend-firstperson.png" alt="Your friend seen in first person"></td>
+<td><img src="docs/screenshots/menu.png" alt="Host and Join on the main menu"></td>
+</tr>
+<tr>
+<td align="center">Your friend, from your view</td>
+<td align="center">Host and join from the main menu</td>
+</tr>
+</table>
 
-You need macOS, the itch.io `V1.04_Raft_MacUniversal.zip` from https://raft.itch.io/raft, and the
-.NET SDK (`brew install dotnet`). Both players install the same way.
+## Performance
 
-```bash
-git clone <this repo> && cd raft-prototype-coop
-./install.sh "<game dir>/V1.04_Raft_MacUniversal.app"     # builds, hash-checks, patches a copy in <game dir>/Raft-Coop
+Measured on one Mac (Apple M5 Pro, two copies of the game, loopback). Full method and numbers:
+[docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+
+| | Solo | Co-op idle | Co-op busy |
+|---|---:|---:|---:|
+| Frame rate (cap 120) | 114 | 112–116 | 113–117 |
+| Network, host → friend / back | – | 1.3 / 0.7 KB/s | 1.4 / 0.4 KB/s |
+| Round trip, in game | – | 16 ms | 8 ms |
+
+Co-op costs no measurable frame rate and about 1–2 KB/s, so it runs on any connection.
+
+## Tested, not just tried
+
+Every release is checked by an automated test that runs two real copies of the game with a bot in
+each. The bots use the game's own code to build, fish items, fill chests, plant, cook, get bitten,
+spear the shark, disconnect and reconnect, and each side checks the other ends up in the same state.
+The last run on the release zip itself: **all checks passed**.
+
+```
+./test_two_instances.sh <host copy> <client copy>
 ```
 
-## Play
-
-- Host: `./play.sh host` (port 7777), or start the patched game and click **Host** on the main
-  menu, then start or load a game.
-- Join: `./play.sh join <host IP>`, or **Join** on the main menu with the host's IP.
-- Outside one network, use a VPN such as Tailscale and the host's Tailscale IP. There is no relay.
-
-Uninstall: `./install.sh --uninstall "<game dir>/Raft-Coop"`. Log: `<game dir>/Raft-Coop/coop.log`.
-
-## How it works
-
-- `injector/`: a Mono.Cecil tool that inserts static hook calls at the start of game methods
-  (listed in `hooks/*.hooks`), passing `this` and the method's arguments.
-- `src/CoopMod.cs`: TCP session, raft block sync, avatars, join snapshot, test bot, module API.
-- `src/Items.cs`, `src/Stations.cs`, `src/World.cs`: floating items; chests, crops and cooking;
-  shark, block health, saves and reconnects.
-- Host-authoritative; blocks are addressed by type and raft-local position.
-
-## Tests
-
-`./test_two_instances.sh <host copy dir> <client copy dir>` launches two patched copies on one Mac
-with an in-game bot on each side that drives the game's own code (placing blocks, picking up
-items, using chests, planting, cooking, shark bites, disconnect and reconnect) and checks the
-other side. Last result: all checks pass on 3 consecutive runs (2026-12-04, one Apple Silicon Mac,
-loopback).
+Not yet tested: two separate Macs over a real network, which is the next thing to try. Reports welcome.
 
 ## Known issues
 
-- Only tested with two copies on one Mac; not yet on two Macs over a real network.
-- If both players grab the same floating item within one round trip, both get it.
-- Shark meat from a joiner's kill goes to the host.
-- The hook's line and bobber are not shown to the other player.
-- Barrel contents are rolled per player.
-- Mac V1.04 only; the Windows itch builds are v1.05b and are not supported.
+- Two players grabbing the same floating item within a split second can both get it.
+- The hook's rope is not drawn for the other player; barrel contents are rolled per player.
+- Shark meat from a kill by the joiner goes to the host.
+- Mac V1.04 only. The Windows itch.io build is a different version (V1.05b) and is not supported.
 
-## License
+Found something else? [Open an issue](https://github.com/Manas-Taneja/raft-prototype-coop/issues/new/choose)
+with `coop.log` from the folder that holds *Raft Co-op*.
 
-MIT, see LICENSE. Raft is by Redbeet Interactive; this project is not affiliated with them.
+## How it works
+
+The prototype has no mod loader, so the mod adds hook calls to the game's own code and loads a
+companion `CoopMod.dll`. Releases ship that change as a 45 KB binary patch, applied with macOS's
+built-in `bspatch` and checked by SHA-256 before and after. Players connect directly over TCP;
+the host is the authority. Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+```
+src/          CoopMod.cs (session, raft, avatars, tests) · Items · Stations · World · FriendModel
+hooks/        which game methods are hooked
+injector/     Mono.Cecil tool that writes the hooks
+packaging/    release builder and the double-click scripts
+tools/        glb2rcm.py, model converter
+bench/        benchmark runner
+```
+
+### Build from source
+
+Needs the .NET SDK (`brew install dotnet`) and the original game.
+
+```bash
+./install.sh "<game dir>/V1.04_Raft_MacUniversal.app"         # builds and makes a patched copy in <game dir>/Raft-Coop
+./play.sh host | ./play.sh join <ip>                           # launch it
+RAFT_APP="<game dir>/V1.04_Raft_MacUniversal.app" packaging/make_release.sh v0.1.0   # release zip
+```
+
+## Credits
+
+- Raft prototype by Redbeet Interactive (free on [itch.io](https://raft.itch.io/raft)).
+- Friend character: *Animated Human* by [Quaternius](https://quaternius.com), CC0.
+- Built with the [Co-op Anything](https://github.com/cranebeaker/coop-anything) playbook.
+
+MIT licensed. See [LICENSE](LICENSE).

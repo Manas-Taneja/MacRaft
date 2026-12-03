@@ -1,0 +1,14 @@
+Raft Co-op (Mac) - two-player online co-op for the free Raft prototype V1.04
+
+1. Download V1.04_Raft_MacUniversal.zip from https://raft.itch.io/raft and unzip it.
+2. Right-click "Install Raft Co-op.command" > Open (first time only; macOS asks because the
+   script is not from the App Store). It finds the game, checks it, and makes a patched copy
+   called "Raft Co-op" next to it. The original game is not changed.
+3. Double-click "Play Raft Co-op.command".
+   - Host: click Host on the main menu, then start or load a game. Your IP is shown there.
+   - Friend: type the host's IP and click Join.
+   Not on the same Wi-Fi? Install Tailscale on both Macs and use the host's Tailscale IP.
+
+Both players need to install. Uninstall with "Uninstall Raft Co-op.command".
+Source, issues and details: https://github.com/Manas-Taneja/raft-prototype-coop
+Friend model: "Animated Human" by Quaternius (CC0).

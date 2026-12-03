@@ -14,7 +14,7 @@ restore() { [ -n "${KEEP_PREF:-}" ] || defaults write $DOMAIN "$KEY" -int "$OLD"
 trap restore EXIT
 defaults write $DOMAIN "$KEY" -int 1   # skip the resolution dialog for the test
 rm -f "$HOST_DIR/coop.log" "$CLIENT_DIR/coop.log"
-ARGS="-screen-fullscreen 0 -screen-width 640 -screen-height 400"
+ARGS="${SCREEN_ARGS:--screen-fullscreen 0 -screen-width 640 -screen-height 400}"
 (cd "$HOST_DIR" && RAFT_COOP_ROLE=host RAFT_COOP_PORT=$PORT RAFT_COOP_AUTOSTART=1 RAFT_COOP_TEST=1 exec "./$BIN" $ARGS) </dev/null >"$HOST_DIR/run.out" 2>&1 & echo $! > "$HOST_DIR/game.pid"
 sleep 3
 (cd "$CLIENT_DIR" && RAFT_COOP_ROLE=client RAFT_COOP_HOST=127.0.0.1 RAFT_COOP_PORT=$PORT RAFT_COOP_TEST=1 exec "./$BIN" $ARGS) </dev/null >"$CLIENT_DIR/run.out" 2>&1 & echo $! > "$CLIENT_DIR/game.pid"

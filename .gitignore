@@ -3,3 +3,5 @@ installed_app_path
 injector/bin/
 injector/obj/
 *.log
+dist/
+bench/results.raw

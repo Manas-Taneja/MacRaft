@@ -167,6 +167,8 @@ install() {
   local asm="$managed/Assembly-CSharp.dll"
   cp "$asm" "$asm.orig"
   cp "$COOP_DLL" "$managed/CoopMod.dll"
+  rm -rf "$managed/CoopModAssets"
+  if [ -d "$SCRIPT_DIR/assets" ]; then cp -R "$SCRIPT_DIR/assets" "$managed/CoopModAssets"; fi
 
   echo "Injecting hooks ..."
   local tmp="$managed/Assembly-CSharp.dll.coop-tmp"

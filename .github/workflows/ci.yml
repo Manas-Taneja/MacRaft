@@ -1,0 +1,18 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  checks:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell scripts parse
+        run: for f in *.sh packaging/*.sh packaging/*.command bench/*.sh; do bash -n "$f"; done
+      - name: Shellcheck
+        run: brew install shellcheck >/dev/null && shellcheck -S error *.sh packaging/*.sh packaging/*.command bench/*.sh
+      - name: Model converter compiles
+        run: python3 -m py_compile tools/glb2rcm.py
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Injector builds
+        run: DOTNET_ROLL_FORWARD=LatestMajor dotnet build injector/CoopInjector.csproj -c Release

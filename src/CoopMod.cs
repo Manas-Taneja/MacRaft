@@ -172,6 +172,9 @@ namespace CoopMod
         private Vector3 _remoteLocal;
         private float _remoteYaw;
         private GameObject _remote;
+        private FriendAnimator _friendAnim;
+        private Vector3 _lastRemoteLocal, _remoteVel;
+        private float _animHold;
         private float _nextPosSend;
         private float _nextStateLog;
         private float _nextSharkCheck;
@@ -182,6 +185,21 @@ namespace CoopMod
         private int _testStep;
         private Block _lastRemoteSpawned;
         private float _moduleTestStart;
+        private float _shotStart;
+        private int _shotPhase;
+        private GameObject _shotCam;
+        private string _shotDir;
+        private bool _menuShotDone;
+        private bool _hideGui;
+
+        // ---------------- benchmark counters ----------------
+        private bool _bench;
+        private long _bytesOut, _bytesIn, _msgsOut, _msgsIn;
+        private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
+        private readonly List<float> _rtts = new List<float>();
+        private float _nextPing, _benchWindowStart;
+        private int _benchFrames;
+        private long _wBytesOut, _wBytesIn, _wMsgsOut, _wMsgsIn;
         private readonly List<int> _testsDone = new List<int>();
 
         // menu GUI
@@ -242,6 +260,9 @@ namespace CoopMod
             if (!string.IsNullOrEmpty(host)) { _hostAddr = host.Trim(); _ipField = _hostAddr; }
             _autostart = Environment.GetEnvironmentVariable("RAFT_COOP_AUTOSTART") == "1";
             _testBot = Environment.GetEnvironmentVariable("RAFT_COOP_TEST") == "1";
+            _bench = Environment.GetEnvironmentVariable("RAFT_COOP_BENCH") == "1";
+            string sd = Environment.GetEnvironmentVariable("RAFT_COOP_SHOTS");
+            if (!string.IsNullOrEmpty(sd)) { _shotDir = sd; Directory.CreateDirectory(sd); }
             SceneManager.sceneLoaded += OnSceneLoaded;
             CoopLog.Write("CoopBehaviour.Awake proto=" + Proto + " envRole=" + (role ?? "") + " host=" + _hostAddr + " port=" + _port + " autostart=" + _autostart + " test=" + _testBot);
             if (!string.IsNullOrEmpty(role))
@@ -371,6 +392,8 @@ namespace CoopMod
                 {
                     string line = sr.ReadLine();
                     if (line == null) { CoopLog.Write("remote closed connection"); break; }
+                    Interlocked.Add(ref _bytesIn, line.Length + 1);
+                    Interlocked.Increment(ref _msgsIn);
                     Enqueue(line);
                 }
             }
@@ -402,6 +425,7 @@ namespace CoopMod
                     NetworkStream s = _stream;
                     if (s == null) break;
                     s.Write(bytes, 0, bytes.Length);
+                    Interlocked.Add(ref _bytesOut, bytes.Length);
                 }
             }
             catch (Exception e) { CoopLog.Write("writer stopped: " + e.Message); try { _client.Close(); } catch { } }
@@ -413,6 +437,7 @@ namespace CoopMod
         {
             if (!_connected) return;
             lock (_outLock) _outbox.Enqueue(line);
+            Interlocked.Increment(ref _msgsOut);
             _outSignal.Set();
         }
 
@@ -442,6 +467,14 @@ namespace CoopMod
             {
                 _sceneTime += Time.deltaTime;
                 Drain();
+                if (_connected && Time.time >= _nextPing) { _nextPing = Time.time + 1f; Send("PING|" + _clock.Elapsed.TotalMilliseconds.ToString("0.###", CultureInfo.InvariantCulture)); }
+                if (_bench) BenchTick();
+                if (_shotDir != null && !_menuShotDone && _role == "off" && SceneManager.GetActiveScene().name != "MainScene" && _sceneTime > 4f)
+                {
+                    _menuShotDone = true;
+                    Application.CaptureScreenshot(Path.Combine(_shotDir, "menu.png"));
+                    CoopLog.Write("SHOT menu");
+                }
                 CheckReady();
                 if (_localReady)
                 {
@@ -489,6 +522,13 @@ namespace CoopMod
                         SceneManager.LoadScene("MainScene");
                     }
                     break;
+                case "PING": Send("PONG|" + f[1]); break;
+                case "PONG":
+                    {
+                        float rtt = (float)(_clock.Elapsed.TotalMilliseconds - double.Parse(f[1], CultureInfo.InvariantCulture));
+                        if (_rtts.Count < 10000) _rtts.Add(rtt);
+                        break;
+                    }
                 case "READY": _peerReady = true; _snapshotSent = false; CoopLog.Write("peer ready"); break;
                 case "UNREADY": _peerReady = false; _hasRemote = false; if (_remote != null) { Destroy(_remote); _remote = null; } CoopLog.Write("peer left the world"); break;
                 case "P":
@@ -627,7 +667,7 @@ namespace CoopMod
             int n = 0;
             foreach (Block b in placer.allPlacedBlocks) { if (b == null) continue; Send("SB|" + Pose(b)); n++; }
             Send("SNAP_END");
-            CoopLog.Write("snapshot sent blocks=" + n);
+            CoopLog.Write("snapshot sent blocks=" + n + " bytes~=" + (n * 60));
             foreach (Action a in SnapshotWriters) { try { a(); } catch (Exception e) { CoopLog.Write("snapshot writer failed: " + e); } }
         }
 
@@ -688,12 +728,38 @@ namespace CoopMod
                 CoopLog.Write("remote avatar spawned");
             }
             Transform rt = _remote.transform;
+            if (_friendAnim != null && Time.deltaTime > 0f)
+            {
+                Vector3 v = (_remoteLocal - _lastRemoteLocal) / Mathf.Max(Time.deltaTime, 0.001f);
+                _lastRemoteLocal = _remoteLocal;
+                if (v.sqrMagnitude > 0.0001f || _animHold <= 0f) { _remoteVel = Vector3.Lerp(_remoteVel, v, 0.5f); _animHold = 0.12f; }
+                _animHold -= Time.deltaTime;
+                float hs = new Vector2(_remoteVel.x, _remoteVel.z).magnitude;
+                if (_remoteVel.y > 2.5f) _friendAnim.Play("Jump");
+                else if (hs > 4.2f) { _friendAnim.Play("Run"); _friendAnim.Speed = Mathf.Clamp(hs / 5.5f, 0.7f, 1.4f); }
+                else if (hs > 0.6f) { _friendAnim.Play("Walk"); _friendAnim.Speed = Mathf.Clamp(hs / 2.4f, 0.6f, 1.5f); }
+                else { _friendAnim.Play("Idle"); _friendAnim.Speed = 1f; }
+            }
             rt.position = Vector3.Lerp(rt.position, target, Mathf.Clamp01(Time.deltaTime * 12f));
             rt.rotation = Quaternion.Slerp(rt.rotation, Quaternion.Euler(0f, raft.eulerAngles.y + _remoteYaw, 0f), Mathf.Clamp01(Time.deltaTime * 12f));
         }
 
-        private static GameObject BuildAvatar()
+        private GameObject BuildAvatar()
         {
+            // Feet sit at the bottom of the player's CharacterController; the synced position is its pivot.
+            float feet = -1f;
+            CharacterController cc = GameManager.singleton.player.GetComponent<CharacterController>();
+            if (cc != null) feet = (cc.center.y - cc.height * 0.5f) * GameManager.singleton.player.transform.lossyScale.y;
+            GameObject model = FriendModel.Build(1.75f);
+            if (model != null)
+            {
+                GameObject holder = new GameObject("CoopRemotePlayer");
+                model.transform.SetParent(holder.transform, false);
+                model.transform.localPosition = new Vector3(0f, feet, 0f);
+                _friendAnim = model.GetComponent<FriendAnimator>();
+                return holder;
+            }
+            _friendAnim = null;
             GameObject root = new GameObject("CoopRemotePlayer");
             Color shirt = new Color(0.95f, 0.55f, 0.15f);
             Color skin = new Color(0.93f, 0.76f, 0.6f);
@@ -760,19 +826,6 @@ namespace CoopMod
             else if (_testStep == 3 && _testTimer > 15f)
             {
                 _testStep = 4;
-                if (_remote != null)
-                {
-                    GameObject camGo = new GameObject("CoopTestCam");
-                    Camera cam = camGo.AddComponent<Camera>();
-                    cam.depth = 100;
-                    Vector3 target = _remote.transform.position;
-                    camGo.transform.position = target - _remote.transform.forward * 0.1f + (GameManager.singleton.player.transform.position - target).normalized * 3f + Vector3.up * 1.2f;
-                    camGo.transform.LookAt(target);
-                    CoopLog.Write("TEST cam at " + camGo.transform.position + " looking at avatar " + target);
-                }
-                string shot = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(Path.Combine(Application.dataPath, "../.."))), "coop_test_" + _role + ".png");
-                Application.CaptureScreenshot(shot);
-                CoopLog.Write("TEST screenshot " + shot);
                 _moduleTestStart = Time.time;
             }
             else if (_testStep == 4)
@@ -786,7 +839,17 @@ namespace CoopMod
                     catch (Exception e) { CoopLog.Write("TEST module FAIL exception " + e); done = true; }
                     if (done) _testsDone.Add(i); else all = false;
                 }
-                if (all) { _testStep = 5; CoopLog.Write("TEST ALL DONE role=" + _role); }
+                if (all)
+                {
+                    _testStep = 5;
+                    _shotStart = Time.time;
+                    if (_shotDir == null) CoopLog.Write("TEST ALL DONE role=" + _role);
+                }
+            }
+            else if (_testStep == 5 && _shotDir != null)
+            {
+                if (!IsHost) { _testStep = 6; CoopLog.Write("TEST ALL DONE role=" + _role); return; } // the client died in the World test; its clock is frozen
+                if (Shots(Time.time - _shotStart)) { _testStep = 6; CoopLog.Write("TEST ALL DONE role=" + _role); }
             }
             else if (_testStep == 2 && _testTimer > 14f)
             {
@@ -829,10 +892,94 @@ namespace CoopMod
             CoopLog.Write("TEST FAIL no free quad for a foundation");
         }
 
+        // Every 10 s: frames per second, game-level round trip (PING handled on the main thread, so it
+        // includes frame time on both sides), and wire traffic in each direction.
+        private void BenchTick()
+        {
+            _benchFrames++;
+            float now = Time.realtimeSinceStartup;
+            if (_benchWindowStart == 0f) { _benchWindowStart = now; return; }
+            float dt = now - _benchWindowStart;
+            if (dt < 10f) return;
+            long bo = Interlocked.Read(ref _bytesOut), bi = Interlocked.Read(ref _bytesIn), mo = Interlocked.Read(ref _msgsOut), mi = Interlocked.Read(ref _msgsIn);
+            string rtt = "na";
+            if (_rtts.Count > 0)
+            {
+                List<float> r = new List<float>(_rtts); r.Sort();
+                rtt = string.Format(CultureInfo.InvariantCulture, "{0:F1}/{1:F1}/{2:F1}", r[r.Count / 2], r[Math.Min(r.Count - 1, (int)(r.Count * 0.95f))], r[r.Count - 1]);
+            }
+            CoopLog.Write(string.Format(CultureInfo.InvariantCulture,
+                "BENCH role={0} scene={1} connected={2} fps={3:F1} rtt_ms_p50/p95/max={4} n_rtt={5} out_Bps={6:F0} in_Bps={7:F0} out_mps={8:F1} in_mps={9:F1} blocks={10}",
+                _role, SceneManager.GetActiveScene().name, _connected, _benchFrames / dt, rtt, _rtts.Count,
+                (bo - _wBytesOut) / dt, (bi - _wBytesIn) / dt, (mo - _wMsgsOut) / dt, (mi - _wMsgsIn) / dt,
+                Placer() != null ? Placer().allPlacedBlocks.Count : 0));
+            _rtts.Clear(); _benchFrames = 0; _benchWindowStart = now;
+            _wBytesOut = bo; _wBytesIn = bi; _wMsgsOut = mo; _wMsgsIn = mi;
+        }
+
+        // Screenshot mode (RAFT_COOP_SHOTS=<dir>, with the test bot): a first-person shot of the
+        // friend from the player's own camera, then (host) a wide shot of the shared raft.
+        private bool Shots(float t)
+        {
+            Camera main = Camera.main;
+            if (_remote == null || main == null) { CoopLog.Write("SHOT skipped (no avatar or camera)"); return true; }
+            Vector3 friend = _remote.transform.position;
+            Transform raft = Raft();
+            Transform cam = main.transform;
+            if (_shotPhase == 0)
+            {
+                // Freeze look scripts and hide the HUD; the game's own camera renders sky and water.
+                foreach (MouseLook ml in FindObjectsOfType<MouseLook>()) ml.enabled = false;
+                foreach (Canvas cv in FindObjectsOfType<Canvas>()) cv.enabled = false;
+                _hideGui = true;
+                cam.LookAt(friend + Vector3.up * 0.2f);
+                _shotPhase = 1;
+            }
+            else if (_shotPhase == 1 && t > 0.8f)
+            {
+                Application.CaptureScreenshot(Path.Combine(_shotDir, _role + "_firstperson.png"));
+                CoopLog.Write("SHOT " + _role + "_firstperson");
+                _shotPhase = 2;
+            }
+            else if (_shotPhase == 2 && t > 1.6f)
+            {
+                foreach (Renderer rr in cam.GetComponentsInChildren<Renderer>()) rr.enabled = false; // first-person arms
+                Vector3 center = raft.position + Vector3.up * 0.4f;
+                cam.position = center - raft.forward * 4.5f + raft.right * 3.0f + Vector3.up * 2.4f;
+                cam.LookAt(center);
+                _shotPhase = 3;
+            }
+            else if (_shotPhase == 3 && t > 2.4f)
+            {
+                Application.CaptureScreenshot(Path.Combine(_shotDir, _role + "_wide.png"));
+                CoopLog.Write("SHOT " + _role + "_wide");
+                _shotPhase = 4;
+            }
+            else if (_shotPhase == 4 && t > 3.2f)
+            {
+                // Close-up of the friend from the front.
+                cam.position = friend + _remote.transform.forward * 2.2f + Vector3.up * 0.5f;
+                cam.LookAt(friend - Vector3.up * 0.1f);
+                _shotPhase = 5;
+            }
+            else if (_shotPhase == 5 && t > 4.0f)
+            {
+                Application.CaptureScreenshot(Path.Combine(_shotDir, _role + "_friend.png"));
+                CoopLog.Write("SHOT " + _role + "_friend");
+                _shotPhase = 6;
+            }
+            else if (_shotPhase == 6 && t > 4.8f)
+            {
+                return true;
+            }
+            return false;
+        }
+
         // ---------------- GUI ----------------
 
         private void OnGUI()
         {
+            if (_hideGui) return;
             bool inMenu = SceneManager.GetActiveScene().name != "MainScene";
             if (!inMenu)
             {
@@ -844,8 +991,9 @@ namespace CoopMod
                 }
                 return;
             }
-            GUILayout.BeginArea(new Rect(10, 10, 300, 170), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(10, 10, 320, 190), GUI.skin.box);
             GUILayout.Label("Co-op (2 players): " + _status);
+            if (_role == "host") GUILayout.Label("Your IP for your friend: " + LocalIp());
             if (_role == "off")
             {
                 GUILayout.BeginHorizontal(); GUILayout.Label("Port", GUILayout.Width(60)); _portField = GUILayout.TextField(_portField, 6); GUILayout.EndHorizontal();
@@ -855,6 +1003,23 @@ namespace CoopMod
             }
             else if (GUILayout.Button("Stop co-op")) StopNet();
             GUILayout.EndArea();
+        }
+
+        private string _localIp;
+        private string LocalIp()
+        {
+            if (_localIp != null) return _localIp;
+            try
+            {
+                // No packet is sent: connecting a UDP socket only picks the outgoing interface.
+                using (Socket so = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp))
+                {
+                    so.Connect("8.8.8.8", 53);
+                    _localIp = ((IPEndPoint)so.LocalEndPoint).Address.ToString();
+                }
+            }
+            catch { _localIp = "unknown (check System Settings > Wi-Fi)"; }
+            return _localIp;
         }
 
         private void OnApplicationQuit() { StopNet(); CoopLog.Write("quit"); }

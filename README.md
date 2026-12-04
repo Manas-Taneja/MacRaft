@@ -1,13 +1,13 @@
-<h1 align="center">Raft Co-op for Mac</h1>
+<h1 align="center">MacRaft</h1>
 
-<p align="center"><b>Two-player online co-op for the free 2016 Raft prototype.</b><br>
+<p align="center"><b>Raft, online with a friend, native on your Mac.</b><br>Two-player co-op mod for the free 2016 Raft prototype.<br>
 Build one raft together, share what you fish out of the sea, and keep the shark off each other.</p>
 
 <p align="center">
-<a href="https://github.com/Manas-Taneja/raft-prototype-coop/releases/latest"><img src="https://img.shields.io/github/v/release/Manas-Taneja/raft-prototype-coop?label=download&color=2ea44f" alt="Download"></a>
+<a href="https://github.com/Manas-Taneja/MacRaft/releases/latest"><img src="https://img.shields.io/github/v/release/Manas-Taneja/MacRaft?label=download&color=2ea44f" alt="Download"></a>
 <img src="https://img.shields.io/badge/platform-macOS-lightgrey" alt="macOS">
 <img src="https://img.shields.io/badge/players-2-blue" alt="2 players">
-<a href="https://github.com/Manas-Taneja/raft-prototype-coop/actions/workflows/ci.yml"><img src="https://github.com/Manas-Taneja/raft-prototype-coop/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://github.com/Manas-Taneja/MacRaft/actions/workflows/ci.yml"><img src="https://github.com/Manas-Taneja/MacRaft/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-informational" alt="MIT"></a>
 </p>
 
@@ -19,7 +19,7 @@ Build one raft together, share what you fish out of the sea, and keep the shark 
 ## Play in 3 steps
 
 1. Download the free game: [`V1.04_Raft_MacUniversal.zip`](https://raft.itch.io/raft) and unzip it.
-2. Download **[Raft-Coop-v0.1.0-mac.zip](https://github.com/Manas-Taneja/raft-prototype-coop/releases/latest)** (400 KB), unzip it,
+2. Download **[Raft-Coop-v0.1.0-mac.zip](https://github.com/Manas-Taneja/MacRaft/releases/latest)** (400 KB), unzip it,
    right-click **Install Raft Co-op** and choose **Open**. It finds the game, checks it and makes a
    patched copy called *Raft Co-op* next to it. Your original game is never changed.
 3. Double-click **Play Raft Co-op**. One player clicks **Host** and starts a game (their IP is shown
@@ -85,7 +85,7 @@ Not yet tested: two separate Macs over a real network, which is the next thing t
 - Shark meat from a kill by the joiner goes to the host.
 - Mac V1.04 only. The Windows itch.io build is a different version (V1.05b) and is not supported.
 
-Found something else? [Open an issue](https://github.com/Manas-Taneja/raft-prototype-coop/issues/new/choose)
+Found something else? [Open an issue](https://github.com/Manas-Taneja/MacRaft/issues/new/choose)
 with `coop.log` from the folder that holds *Raft Co-op*.
 
 ## How it works

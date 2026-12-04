@@ -10,5 +10,5 @@ Raft Co-op (Mac) - two-player online co-op for the free Raft prototype V1.04
    Not on the same Wi-Fi? Install Tailscale on both Macs and use the host's Tailscale IP.
 
 Both players need to install. Uninstall with "Uninstall Raft Co-op.command".
-Source, issues and details: https://github.com/Manas-Taneja/raft-prototype-coop
+Source, issues and details: https://github.com/Manas-Taneja/MacRaft
 Friend model: "Animated Human" by Quaternius (CC0).

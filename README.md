@@ -33,13 +33,28 @@ Build one raft together, share what you fish out of the sea, and keep the shark 
 
 1. Download the free game: [`V1.04_Raft_MacUniversal.zip`](https://raft.itch.io/raft) and unzip it.
 2. Download **[Raft-Coop-v0.1.0-mac.zip](https://github.com/Manas-Taneja/MacRaft/releases/latest)** (400 KB), unzip it,
-   right-click **Install Raft Co-op** and choose **Open**. It finds the game, checks it and makes a
-   patched copy called *Raft Co-op* next to it. Your original game is never changed.
+   double-click **Install Raft Co-op**. It finds the game, checks it and makes a patched copy called
+   *Raft Co-op* next to it. Your original game is never changed. If macOS says it
+   **"cannot be opened"** or **"Not Opened"**, see [below](#macos-says-cannot-be-opened).
 3. Double-click **Play Raft Co-op**. One player clicks **Host** and starts a game (their IP is shown
    on the menu); the other types that IP and clicks **Join**.
 
 Both players install. Not on the same Wi-Fi? Install [Tailscale](https://tailscale.com) on both Macs
 and join with the host's Tailscale IP. No accounts, no .NET, nothing to buy, nothing else to download.
+
+### macOS says "cannot be opened"
+
+MacRaft is free and not paid-signed with Apple, so macOS blocks the scripts the first time.
+Either fix works:
+
+- **Settings:** click **Done** on the message, open **System Settings → Privacy & Security**,
+  scroll down, click **Open Anyway** next to *Install Raft Co-op*, and confirm. Do the same for
+  *Play Raft Co-op* the first time you play.
+- **Terminal, one line:** paste this, press Return, then double-click the files as normal:
+  ```
+  xattr -dr com.apple.quarantine ~/Downloads/Raft-Coop-v0.1.0
+  ```
+  (Change the path if you unzipped somewhere other than Downloads.)
 
 ## What you share
 

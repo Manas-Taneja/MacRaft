@@ -3,7 +3,7 @@
 P="$HOME/Library/Application Support/RaftCoop/app_path"
 APP="$(cat "$P" 2>/dev/null || true)"
 if [ -n "$APP" ] && [ -f "$APP/Contents/Resources/Data/Managed/CoopMod.dll" ]; then
-  rm -rf "$APP"; rmdir "$(dirname "$APP")" 2>/dev/null || true
+  rm -rf "$APP"; rm -f "$(dirname "$APP")/coop.log"; rmdir "$(dirname "$APP")" 2>/dev/null || true
   echo "Removed $APP"
 else
   echo "No Raft Co-op copy found."

@@ -104,7 +104,8 @@ The last run on the release zip itself: **all checks passed**.
 ./test_two_instances.sh <host copy> <client copy>
 ```
 
-Not yet tested: two separate Macs over a real network, which is the next thing to try. Reports welcome.
+Also played for real on two separate Macs over the internet with Tailscale (December 2026): join,
+shared raft, shared items and the friend's character all worked, with no errors in the log.
 
 ## Known issues
 

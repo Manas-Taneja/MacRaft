@@ -1,11 +1,13 @@
 <h1 align="center">MacRaft</h1>
 
-<p align="center"><b>Raft, online with a friend, native on your Mac.</b><br>Two-player co-op mod for the free 2016 Raft prototype.<br>
+<p align="center"><b>Play Raft online with a friend. On your Mac. For free.</b><br>
+Free two-player co-op for the free Raft prototype: a real Mac app, no Windows, no Steam, no cost.<br>
 Build one raft together, share what you fish out of the sea, and keep the shark off each other.</p>
 
 <p align="center">
 <a href="https://github.com/Manas-Taneja/MacRaft/releases/latest"><img src="https://img.shields.io/github/v/release/Manas-Taneja/MacRaft?label=download&color=2ea44f" alt="Download"></a>
-<img src="https://img.shields.io/badge/platform-macOS-lightgrey" alt="macOS">
+<img src="https://img.shields.io/badge/price-free-2ea44f" alt="Free">
+<img src="https://img.shields.io/badge/runs%20on-Mac-black?logo=apple" alt="Runs on Mac">
 <img src="https://img.shields.io/badge/players-2-blue" alt="2 players">
 <a href="https://github.com/Manas-Taneja/MacRaft/actions/workflows/ci.yml"><img src="https://github.com/Manas-Taneja/MacRaft/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-informational" alt="MIT"></a>
@@ -13,10 +15,21 @@ Build one raft together, share what you fish out of the sea, and keep the shark 
 
 <p align="center"><img src="docs/screenshots/raft.png" width="860" alt="Your friend on the shared raft with a chest, crop plot and cooking stand"></p>
 
-> This is for the free **itch.io prototype** of Raft (V1.04, Mac). The 2022 Steam game already has
-> official co-op. Not affiliated with Redbeet Interactive.
+## Why MacRaft
 
-## Play in 3 steps
+- **Free, all of it.** The Raft prototype is a free download, MacRaft is free and open source, and
+  there are no accounts, servers or subscriptions. Two friends can start playing for $0.
+- **Made for Mac.** The Steam version of Raft is Windows only. MacRaft is co-op that runs on your Mac
+  as a normal app: no Boot Camp, Parallels, CrossOver or cloud gaming. Tested on Apple Silicon
+  (through Rosetta 2, which macOS offers to install); the game is a Universal Mac build, so Intel
+  Macs should work too.
+- **Tiny and safe.** A 400 KB download. It patches a copy of the game, checks every file by
+  fingerprint before and after, and never touches your original.
+
+> MacRaft is for the free **itch.io prototype** of Raft (V1.04, Mac), not the 2022 Steam game.
+> Fan-made and not affiliated with Redbeet Interactive.
+
+## Play free on your Mac in 3 steps
 
 1. Download the free game: [`V1.04_Raft_MacUniversal.zip`](https://raft.itch.io/raft) and unzip it.
 2. Download **[Raft-Coop-v0.1.0-mac.zip](https://github.com/Manas-Taneja/MacRaft/releases/latest)** (400 KB), unzip it,
@@ -26,7 +39,7 @@ Build one raft together, share what you fish out of the sea, and keep the shark 
    on the menu); the other types that IP and clicks **Join**.
 
 Both players install. Not on the same Wi-Fi? Install [Tailscale](https://tailscale.com) on both Macs
-and join with the host's Tailscale IP. No accounts, no .NET, nothing else to download.
+and join with the host's Tailscale IP. No accounts, no .NET, nothing to buy, nothing else to download.
 
 ## What you share
 
@@ -63,7 +76,7 @@ Measured on one Mac (Apple M5 Pro, two copies of the game, loopback). Full metho
 | Network, host → friend / back | – | 1.3 / 0.7 KB/s | 1.4 / 0.4 KB/s |
 | Round trip, in game | – | 16 ms | 8 ms |
 
-Co-op costs no measurable frame rate and about 1–2 KB/s, so it runs on any connection.
+Co-op costs no measurable frame rate and about 1–2 KB/s, so it runs on any Mac that runs the game and on any connection.
 
 ## Tested, not just tried
 
